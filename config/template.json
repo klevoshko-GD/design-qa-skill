@@ -1,0 +1,77 @@
+{
+  "_instructions": "Copy this file, rename it to your-client.json, fill in all fields, then run: node scripts/capture.js --config config/your-client.json",
+
+  "project": {
+    "name": "Client Site Name",
+    "environment": "QA",
+    "figmaUrl": "https://www.figma.com/design/FILE_ID/FileName",
+    "figmaDesignSystemNodeId": "",
+    "repoPath": ""
+  },
+
+  "auth": {
+    "type": "none",
+    "email": "",
+    "password": "",
+    "_typeOptions": "none | standard | saml",
+    "_samlNotes": "saml = two-step: email on page A → SAML redirect → password on IdP page B",
+    "_standardNotes": "standard = email + password on the same login page"
+  },
+
+  "site": {
+    "homeUrl": "https://your-site.com",
+    "loginPagePatterns": ["/login", "/auth", "/saml", "idp.", "sso.", "secure-q"],
+    "_loginPagePatternsNote": "URL substrings that indicate a login redirect — add any SSO-specific patterns for this client"
+  },
+
+  "breakpoints": [
+    { "label": "mobile",  "width": 375,  "height": 812  },
+    { "label": "tablet",  "width": 768,  "height": 1024 },
+    { "label": "desktop", "width": 1440, "height": 900  }
+  ],
+
+  "sections": {
+    "autoDiscover": true,
+    "_autoDiscoverNote": "true = extract all nav links automatically. Set to false and fill 'list' for explicit control.",
+    "list": [
+      { "slug": "home",   "label": "Home",   "url": "https://your-site.com/" }
+    ]
+  },
+
+  "output": {
+    "screenshotDir": "~/Documents/design-qa/client-name",
+    "reportPath": "~/Documents/design-qa/client-name/Design_QA_Report.docx"
+  },
+
+  "capture": {
+    "deviceScaleFactor": 2,
+    "navigationTimeout": 45000,
+    "authTimeout": 35000,
+    "delayAfterNav": 2000,
+    "delayAfterSamlRedirect": 4000,
+    "_note": "Increase delayAfterSamlRedirect to 6000+ for slow SSO environments"
+  },
+
+  "issues": [
+    {
+      "_template": "Copy this object for each issue found. Delete this template entry before running generate-report.js",
+      "id": 1,
+      "severity": "HIGH",
+      "_severityOptions": "CRITICAL | HIGH | MEDIUM | LOW",
+      "title": "Short imperative title",
+      "affected": "Section Name — Mobile (375px), Tablet (768px)",
+      "description": "What is broken and why it matters to the user.",
+      "rules": [
+        "WCAG X.X.X — Criterion Name (Level): short explanation"
+      ],
+      "recommendations": [
+        "Specific fix: file-path:line — change X to Y"
+      ],
+      "screenshots": [
+        "section-slug/mobile-above-fold.jpg",
+        "section-slug/tablet-above-fold.jpg",
+        "section-slug/desktop-above-fold.jpg"
+      ]
+    }
+  ]
+}

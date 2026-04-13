@@ -1,0 +1,159 @@
+{
+  "project": {
+    "name": "Sysco CX Storefront",
+    "environment": "QA",
+    "figmaUrl": "https://www.figma.com/design/KwqynT8OamsajULKJ7nzU1/Gooey",
+    "figmaDesignSystemNodeId": "112-454",
+    "repoPath": "/Users/kseniialevoshko/Documents/Sysco/Storybook/cx-storefront-develop"
+  },
+
+  "auth": {
+    "type": "saml",
+    "email": "bhnptest003@yopmail.com",
+    "password": "Welcome1"
+  },
+
+  "site": {
+    "homeUrl": "https://cx-storefront.qa.cx-shop-nonprod.sysco-go.com/home",
+    "loginPagePatterns": ["/login", "/auth", "/saml", "idp.", "sso.", "secure-q", "bhnp"]
+  },
+
+  "breakpoints": [
+    { "label": "mobile",  "width": 375,  "height": 812  },
+    { "label": "tablet",  "width": 768,  "height": 1024 },
+    { "label": "desktop", "width": 1440, "height": 900  }
+  ],
+
+  "sections": {
+    "autoDiscover": false,
+    "list": [
+      { "slug": "home",            "label": "Home",           "url": "https://cx-storefront.qa.cx-shop-nonprod.sysco-go.com/home" },
+      { "slug": "account",         "label": "Account",        "url": "https://cx-storefront.qa.cx-shop-nonprod.sysco-go.com/account" },
+      { "slug": "account-orders",  "label": "My Orders",      "url": "https://cx-storefront.qa.cx-shop-nonprod.sysco-go.com/account/orders" },
+      { "slug": "lists",           "label": "Lists",          "url": "https://cx-storefront.qa.cx-shop-nonprod.sysco-go.com/lists" },
+      { "slug": "catalog",         "label": "Catalog",        "url": "https://cx-storefront.qa.cx-shop-nonprod.sysco-go.com/catalog" },
+      { "slug": "search-results",  "label": "Search Results", "url": "https://cx-storefront.qa.cx-shop-nonprod.sysco-go.com/catalog?q=chicken" }
+    ]
+  },
+
+  "output": {
+    "screenshotDir": "/Users/kseniialevoshko/Documents/Sysco/design-qa-screenshots",
+    "reportPath": "/Users/kseniialevoshko/Documents/Sysco/Sysco_CX_Design_QA.docx"
+  },
+
+  "capture": {
+    "deviceScaleFactor": 2,
+    "navigationTimeout": 45000,
+    "authTimeout": 35000,
+    "delayAfterNav": 2000,
+    "delayAfterSamlRedirect": 4000
+  },
+
+  "issues": [
+    {
+      "id": 1,
+      "severity": "CRITICAL",
+      "title": "Sidebar Not Collapsed on Mobile",
+      "affected": "Account, My Orders, Lists — Mobile (375px), Tablet (768px)",
+      "description": "The desktop two-column sidebar + content layout renders unchanged on mobile, causing the page width to expand to ~811px on a 375px viewport. Core content is clipped off-screen and users must scroll horizontally to access order status, list items, and account information.",
+      "rules": [
+        "WCAG 1.4.10 — Reflow (AA): Content must not require horizontal scrolling at 320px CSS width",
+        "WCAG 1.3.4 — Orientation (AA): Content must not restrict to single display dimensions",
+        "Apple HIG: Sidebars must be off-canvas on screens narrower than 768pt"
+      ],
+      "recommendations": [
+        "apps/account/src/app/(sidebar)/layout.tsx:12 — Change 'flex flex-row' to 'flex flex-col md:flex-row'",
+        "apps/account/src/components/AccountSidebar/AccountSidebar.tsx:62 — Add 'hidden md:block' to sidebar wrapper div",
+        "Wire the existing MobileMenu hamburger button to toggle sidebar as an off-canvas drawer",
+        "apps/lists/src/components/Content/components/ListLayoutWrapper/ListLayoutWrapper.tsx:150 — Change 'mt-5 flex' to 'mt-5 flex flex-col md:flex-row'",
+        "apps/lists/src/components/ListNavigation/ListNavigation.tsx:130 — Change 'w-70' to 'hidden md:block w-70'"
+      ],
+      "screenshots": [
+        "account-orders/mobile-above-fold.jpg",
+        "account-orders/tablet-above-fold.jpg",
+        "account-orders/desktop-above-fold.jpg"
+      ]
+    },
+    {
+      "id": 2,
+      "severity": "HIGH",
+      "title": "Touch Targets Below 44px on All Interactive Elements",
+      "affected": "Global — Header, Home, Catalog, Account — Mobile (375px)",
+      "description": "All button size variants (default: 36px, sm: 32px, lg: 40px, icon: 36×36px) are below the WCAG 2.5.5 minimum of 44×44px. This affects every interactive element site-wide — nav buttons, cart icon, hamburger menu, CTA buttons, and account controls.",
+      "rules": [
+        "WCAG 2.5.5 — Target Size (AA): Interactive targets must be at least 44×44 CSS pixels",
+        "Apple HIG: Minimum touch target is 44×44pt",
+        "Material Design: Minimum touch target is 48×48dp"
+      ],
+      "recommendations": [
+        "libs/uikit/src/atoms/Button/Button.tsx:41 — Change default size 'h-9' to 'h-11 md:h-9' (44px on mobile, 36px on desktop)",
+        "libs/uikit/src/atoms/Button/Button.tsx:44 — Change icon size 'size-9' to 'size-11 md:size-9'",
+        "Update Figma design system Button component sizes — current Figma spec also specifies sub-44px heights (design system bug, not code divergence)",
+        "Consider 44px min-height utility class applied globally to all interactive elements via Tailwind config"
+      ],
+      "screenshots": [
+        "home/mobile-above-fold.jpg",
+        "account/mobile-above-fold.jpg"
+      ]
+    },
+    {
+      "id": 3,
+      "severity": "MEDIUM",
+      "title": "No Mobile Design Frames for Account and Orders Pages",
+      "affected": "Account, My Orders — Mobile (375px), Tablet (768px)",
+      "description": "The Figma file contains only a 1400px desktop frame for the Account (My Account) and Orders (Deliveries & Orders, Invoices) pages. No 360px or 768px frames exist. Developers had no mobile spec to implement against, which is the root cause of the sidebar not collapsing.",
+      "rules": [
+        "WCAG 1.4.10 — Reflow (AA): Responsive behaviour must be designed and implemented for all breakpoints",
+        "Nielsen Heuristic #4 — Consistency and Standards: Mobile UX must match platform conventions"
+      ],
+      "recommendations": [
+        "Design team: Create 375px and 768px frames for ✅ My Account page in Figma (node 30537:5770)",
+        "Design team: Create 375px and 768px frames for ✅ Deliveries & Orders page in Figma (node 30534:15894)",
+        "Add mobile sidebar drawer interaction spec (off-canvas slide-in pattern)"
+      ],
+      "screenshots": [
+        "account/mobile-above-fold.jpg",
+        "account/desktop-above-fold.jpg"
+      ]
+    },
+    {
+      "id": 4,
+      "severity": "MEDIUM",
+      "title": "Long Scrolling Product Page on Mobile with No Jump Navigation",
+      "affected": "Catalog — Mobile (375px)",
+      "description": "The catalog page renders as a single-column list on mobile resulting in very long scroll distances to reach pagination or filters. No sticky filter button or back-to-top control is present.",
+      "rules": [
+        "Nielsen Heuristic #6 — Recognition over Recall: Key controls should remain visible without requiring scrolling",
+        "Nielsen Heuristic #1 — Visibility of System Status: Users should always know where they are in the content"
+      ],
+      "recommendations": [
+        "Add a sticky 'Filter' button at the bottom of the mobile viewport",
+        "Add a back-to-top button that appears after scrolling 300px",
+        "Consider a sticky product count / sort bar at the top of the catalog list"
+      ],
+      "screenshots": [
+        "catalog/mobile-full-page.jpg",
+        "catalog/mobile-mid1.jpg"
+      ]
+    },
+    {
+      "id": 5,
+      "severity": "LOW",
+      "title": "Filter/Sort Controls Not Visible Without Scrolling on Mobile",
+      "affected": "Catalog, Search Results — Mobile (375px)",
+      "description": "The filter and sort controls are positioned above the product grid but fall below the fold after the search bar and category breadcrumb. Users must scroll up to access them after browsing.",
+      "rules": [
+        "Nielsen Heuristic #6 — Recognition over Recall",
+        "WCAG 2.5.5 — Target Size (AA): Filter chip buttons measure 32px height"
+      ],
+      "recommendations": [
+        "Pin filter/sort controls to the top of the product list area with position: sticky",
+        "Increase filter chip height from 32px to 44px minimum on mobile"
+      ],
+      "screenshots": [
+        "search-results/mobile-above-fold.jpg",
+        "catalog/mobile-above-fold.jpg"
+      ]
+    }
+  ]
+}
